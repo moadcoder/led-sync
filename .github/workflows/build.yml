@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: 7z x "led-sync-desktop*.zip" -oapp
+      - run: npm install
+        working-directory: app
+      - run: npx electron-builder --win --publish never
+        working-directory: app
+      - run: gh release create v${{ github.run_number }} app/dist/LED-Sync-Setup.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
